@@ -1,0 +1,10 @@
+name: parity
+description: Emits golden prayer times from adhan_dart for the Kotlin port's parity test.
+publish_to: none
+
+environment:
+  sdk: '>=3.10.0 <4.0.0'
+
+dependencies:
+  adhan_dart:
+    path: ../../../adhan_dart
