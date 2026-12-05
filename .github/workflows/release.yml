@@ -18,8 +18,9 @@ jobs:
     env:
       GITHUB_ACTOR: ${{ github.actor }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # Central is only attempted when a signing key is configured.
-      HAS_SIGNING_KEY: ${{ secrets.SIGNING_KEY != '' }}
+      # Central is only attempted once the signing key and the portal token
+      # are both configured.
+      HAS_CENTRAL: ${{ secrets.SIGNING_KEY != '' && secrets.MAVEN_CENTRAL_USERNAME != '' && secrets.MAVEN_CENTRAL_PASSWORD != '' }}
       ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
       ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
       ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
@@ -48,5 +49,5 @@ jobs:
         run: ./gradlew publishAllPublicationsToGitHubPackagesRepository --stacktrace
 
       - name: Publish to Maven Central
-        if: env.HAS_SIGNING_KEY == 'true'
+        if: env.HAS_CENTRAL == 'true'
         run: ./gradlew publishAndReleaseToMavenCentral --stacktrace
