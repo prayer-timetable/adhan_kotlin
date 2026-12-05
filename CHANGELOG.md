@@ -34,6 +34,14 @@ Initial Kotlin Multiplatform release, ported from
 - The high-latitude bounds for `ishaBefore` / `fajrAfter` are anchored to
   yesterday's sunset and tomorrow's sunrise, matching 2.0.2.
 
+### Publishing
+
+- Published as `io.github.prayer-timetable:adhan-kotlin:2.0.2` to **Maven
+  Central** (Sonatype Central Portal) and mirrored to **GitHub Packages**, with
+  sources and javadoc jars for every target.
+- `.github/workflows/ci.yml` runs the JVM and Kotlin/Native suites;
+  `.github/workflows/release.yml` publishes on `v*` tags from a macOS runner.
+
 ### Tests
 
 - Published-value regressions ported from `prayer_times_test.dart`,

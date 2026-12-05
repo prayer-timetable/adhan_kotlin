@@ -18,20 +18,14 @@ match to the second.
 
 ## Installation
 
-### Maven / Gradle
+Published to **Maven Central** (no credentials) and mirrored to
+**GitHub Packages**.
 
 ```kotlin
 // settings.gradle.kts
 dependencyResolutionManagement {
     repositories {
         mavenCentral()
-        mavenLocal()
-        maven("https://maven.pkg.github.com/prayer-timetable/adhan_kotlin") {
-            credentials {
-                username = System.getenv("GITHUB_ACTOR")
-                password = System.getenv("GITHUB_TOKEN")
-            }
-        }
     }
 }
 
@@ -41,18 +35,28 @@ dependencies {
 }
 ```
 
-Publish it locally first with `./gradlew publishToMavenLocal`, or publish to
-GitHub Packages with `GITHUB_ACTOR`/`GITHUB_TOKEN` set.
-
-### Local development / composite build
-
-While working on the library and an app side by side, point the app's build at
-this directory instead of a published artifact:
+GitHub Packages mirror (needs a token with `read:packages`, even though the
+package is public):
 
 ```kotlin
-// settings.gradle.kts of the app
-includeBuild("../../prayer-timetable/adhan_kotlin")
+repositories {
+    maven("https://maven.pkg.github.com/prayer-timetable/adhan_kotlin") {
+        credentials {
+            username = System.getenv("GITHUB_ACTOR")
+            password = System.getenv("GITHUB_TOKEN")
+        }
+    }
+}
 ```
+
+### Local development
+
+```bash
+./gradlew publishToMavenLocal   # io.github.prayer-timetable:adhan-kotlin:2.0.2
+```
+
+Or consume the source directly from another build with
+`includeBuild("path/to/adhan_kotlin")`.
 
 ## Usage
 
@@ -135,6 +139,10 @@ Multiplatform platform.
 ./gradlew linuxX64Test   # commonTest on Kotlin/Native (needs libxcrypt-compat)
 ```
 
+CI runs both on every push; `v*` tags run `.github/workflows/release.yml`,
+which publishes every target (macOS runner) to GitHub Packages and, when the
+Central secrets below exist, to Maven Central.
+
 `src/commonTest` holds platform-independent invariants (ordering, adjustments,
 rounding, polar handling, qibla). `src/jvmTest` holds the timezone-dependent
 published-value regressions from `adhan_dart` and the exhaustive cross-language
@@ -152,6 +160,23 @@ dart run bin/parity.dart > ../../src/jvmTest/resources/dart-golden.tsv
 
 The Dart program points at `../../../adhan_dart`; run it whenever the reference
 implementation changes.
+
+## Releasing
+
+`.github/workflows/release.yml` runs on a `v*` tag (and by hand). It checks the
+tag against `version` in `build.gradle.kts`, publishes to GitHub Packages with
+the workflow token, then publishes and releases to Maven Central when these
+repository secrets are present:
+
+| Secret | Value |
+|---|---|
+| `MAVEN_CENTRAL_USERNAME` / `MAVEN_CENTRAL_PASSWORD` | Sonatype Central Portal user token |
+| `SIGNING_KEY` | ASCII-armoured PGP private key (`gpg --export-secret-keys --armor <id>`) |
+| `SIGNING_PASSWORD` | that key's passphrase |
+
+Maven Central also needs the `io.github.prayer-timetable` namespace verified
+once in the Central Portal (it checks a temporary public repo named
+`io.github.prayer-timetable` in this GitHub organisation).
 
 ## License
 

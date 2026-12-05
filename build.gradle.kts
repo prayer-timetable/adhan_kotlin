@@ -1,6 +1,6 @@
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
-    `maven-publish`
+    alias(libs.plugins.vanniktech.maven.publish)
 }
 
 group = "io.github.prayer-timetable"
@@ -48,39 +48,57 @@ kotlin {
     }
 }
 
-publishing {
-    publications.withType<MavenPublication>().configureEach {
-        pom {
-            name.set("Adhan Kotlin")
-            description.set(
-                "A Kotlin Multiplatform port of adhan_dart (itself a port of adhan-js): " +
-                    "high precision Islamic prayer times built on Jean Meeus' Astronomical Algorithms."
-            )
-            url.set("https://github.com/prayer-timetable/adhan_kotlin")
-            licenses {
-                license {
-                    name.set("MIT")
-                    url.set("https://opensource.org/licenses/MIT")
-                }
+mavenPublishing {
+    // Maven Central (Sonatype Central Portal). Consumers need no credentials.
+    publishToMavenCentral(automaticRelease = true)
+    coordinates("io.github.prayer-timetable", "adhan-kotlin", version.toString())
+
+    pom {
+        name.set("Adhan Kotlin")
+        description.set(
+            "A Kotlin Multiplatform port of adhan_dart (itself a port of adhan-js): " +
+                "high precision Islamic prayer times built on Jean Meeus' Astronomical Algorithms.",
+        )
+        url.set("https://github.com/prayer-timetable/adhan_kotlin")
+        licenses {
+            license {
+                name.set("MIT")
+                url.set("https://opensource.org/licenses/MIT")
             }
-            scm {
-                url.set("https://github.com/prayer-timetable/adhan_kotlin")
+        }
+        scm {
+            url.set("https://github.com/prayer-timetable/adhan_kotlin")
+            connection.set("scm:git:git://github.com/prayer-timetable/adhan_kotlin.git")
+            developerConnection.set("scm:git:ssh://git@github.com/prayer-timetable/adhan_kotlin.git")
+        }
+        developers {
+            developer {
+                id.set("prayer-timetable")
+                name.set("Prayer Timetable")
+                url.set("https://github.com/prayer-timetable")
             }
         }
     }
+}
 
-    // Publish to GitHub Packages only when credentials are present (CI / release).
-    val ghActor = System.getenv("GITHUB_ACTOR")
-    val ghToken = System.getenv("GITHUB_TOKEN")
-    if (!ghActor.isNullOrBlank() && !ghToken.isNullOrBlank()) {
-        repositories {
-            maven {
-                name = "GitHubPackages"
-                url = uri("https://maven.pkg.github.com/prayer-timetable/adhan_kotlin")
-                credentials {
-                    username = ghActor
-                    password = ghToken
-                }
+// Sign only when a key is available, so `publishToMavenLocal` works for everyone.
+val signingKey: String? = System.getenv("SIGNING_KEY")
+    ?: providers.gradleProperty("signingInMemoryKey").orNull
+if (!signingKey.isNullOrBlank()) {
+    mavenPublishing {
+        signAllPublications()
+    }
+}
+
+publishing {
+    // Mirrors every publication to GitHub Packages as well.
+    repositories {
+        maven {
+            name = "GitHubPackages"
+            url = uri("https://maven.pkg.github.com/prayer-timetable/adhan_kotlin")
+            credentials {
+                username = System.getenv("GITHUB_ACTOR") ?: System.getenv("GITHUB_USER")
+                password = System.getenv("GITHUB_TOKEN") ?: System.getenv("GITHUB_PAT")
             }
         }
     }
